@@ -1,0 +1,153 @@
+name: DRAMIS Smart Europe Database Build & Atomic Release
+
+on:
+  schedule:
+    - cron: '15 2 * * *'   # Svaka 24 h u 02:15 UTC — pokriva svih 37 država bez ručnog rada
+  workflow_dispatch:
+    inputs:
+      force_rebuild:
+        description: 'Prisilno ponovo izgradi i nepromenjene države (true/false)'
+        required: false
+        default: 'false'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dramis-europe-db-release
+  cancel-in-progress: false
+
+jobs:
+  prepare-tag:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+    steps:
+      - id: meta
+        run: echo "tag=db-$(date -u +%Y%m%d-%H%M)" >> "$GITHUB_OUTPUT"
+
+  build-region:
+    needs: prepare-tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Svih 37 država iz europe_catalog.json podeljeno u 4 paralelna regiona
+          - region: balkans
+            countries: "RS,BA,ME,SI,MK,HU,RO,BG,AL,GR,HR"
+          - region: central
+            countries: "AT,DE,IT,CH,CZ,SK,PL"
+          - region: nordic_east
+            countries: "SE,NO,FI,DK,IS,EE,LV,LT,UA,MD,BY"
+          - region: west_south
+            countries: "FR,ES,PT,NL,BE,LU,GB,IE"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install osmium-tool and sqlite3
+        run: sudo apt-get update && sudo apt-get install -y osmium-tool sqlite3 python3
+
+      - name: Fetch previous manifest (best-effort)
+        env:
+          REPO: ${{ github.repository }}
+        run: |
+          mkdir -p prev out_region tmp_pbf
+          curl -sfL "https://github.com/${REPO}/releases/download/latest-db/manifest.json" \
+            -o prev/manifest.json || echo '{"databases":[]}' > prev/manifest.json
+
+      - name: Build only changed countries (pre-download MD5/HEAD check)
+        env:
+          REPO: ${{ github.repository }}
+          TAG: ${{ needs.prepare-tag.outputs.tag }}
+          COUNTRIES: ${{ matrix.countries }}
+          FORCE: ${{ github.event.inputs.force_rebuild || 'false' }}
+        run: |
+          python3 tools/build_manifest.py \
+            --catalog app/src/main/assets/safety/europe_catalog.json \
+            --builder tools/build_dramis_road_db.py \
+            --prev-manifest prev/manifest.json \
+            --countries "$COUNTRIES" \
+            --work-dir tmp_pbf \
+            --out-dir out_region \
+            --base-url "https://github.com/${REPO}/releases/download/${TAG}" \
+            $( [ "$FORCE" = "true" ] && echo "--force" )
+
+      - name: Upload region output artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: region-${{ matrix.region }}
+          path: out_region/
+          retention-days: 1
+
+  publish-atomic:
+    needs: [prepare-tag, build-region]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download all region artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: all_regions
+
+      - name: Merge manifests & verify zero-downtime consistency
+        env:
+          REPO: ${{ github.repository }}
+          TAG: ${{ needs.prepare-tag.outputs.tag }}
+        run: |
+          mkdir -p release_assets floating_latest state
+          python3 tools/build_manifest.py \
+            --merge-dir all_regions \
+            --out-manifest floating_latest/manifest.json \
+            --copy-new-dbs-to release_assets \
+            --catalog-url "https://github.com/${REPO}/releases/download/latest-db/europe_catalog.json"
+          cp app/src/main/assets/safety/europe_catalog.json floating_latest/europe_catalog.json
+          cp LICENSE_ODbL.txt floating_latest/LICENSE_ODbL.txt
+          cp LICENSE_ODbL.txt release_assets/LICENSE_ODbL.txt
+          cp floating_latest/manifest.json release_assets/manifest.json
+
+      - name: Check if any database actually changed
+        id: changes
+        run: |
+          COUNT=$(find release_assets -name '*.sqlite' | wc -l)
+          echo "new_db_count=$COUNT" >> "$GITHUB_OUTPUT"
+          echo "New/updated SQLite databases in this run: $COUNT"
+
+      - name: Publish immutable versioned release (only when >=1 DB changed)
+        if: steps.changes.outputs.new_db_count != '0'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.prepare-tag.outputs.tag }}
+          name: DRAMIS Europe DB (${{ needs.prepare-tag.outputs.tag }})
+          make_latest: false
+          files: release_assets/*
+
+      - name: Atomically update floating latest-db pointer AFTER assets are live
+        if: steps.changes.outputs.new_db_count != '0'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-db
+          name: DRAMIS Smart Europe DB (Latest Pointer)
+          make_latest: true
+          files: floating_latest/*
+
+      - name: Cleanup obsolete db-* releases (PROTECT active & rollback manifest tags!)
+        if: steps.changes.outputs.new_db_count != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 tools/cleanup_releases.py             --active-manifest floating_latest/manifest.json             --prev-manifest state/manifest_state.json             --keep-recent 3             --repo "$REPO"
+
+      - name: Update state file (organic activity resets GitHub 60-day schedule timer)
+        if: steps.changes.outputs.new_db_count != '0'
+        run: |
+          cp floating_latest/manifest.json state/manifest_state.json
+          git config user.name "dramis-db-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add state/manifest_state.json
+          git diff --cached --quiet || (git commit -m "chore(db): update manifest state ${{ needs.prepare-tag.outputs.tag }}" && git push)
+
