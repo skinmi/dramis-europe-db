@@ -29,7 +29,7 @@ jobs:
   build-region:
     needs: prepare-tag
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
@@ -44,20 +44,26 @@ jobs:
           - region: west_south
             countries: "FR,ES,PT,NL,BE,LU,GB,IE"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - name: Install osmium-tool and sqlite3
-        run: sudo apt-get update && sudo apt-get install -y osmium-tool sqlite3 python3
+      - name: Log runner resources (disk & RAM)
+        run: |
+          df -h / /tmp
+          free -h
 
-      - name: Fetch previous manifest (best-effort)
+      - name: Install osmium-tool, sqlite3, and curl
+        run: sudo apt-get update && sudo apt-get install -y osmium-tool sqlite3 curl python3
+
+      - name: Fetch previous manifest (best-effort, IPv4)
         env:
           REPO: ${{ github.repository }}
         run: |
           mkdir -p prev out_region tmp_pbf
-          curl -sfL "https://github.com/${REPO}/releases/download/latest-db/manifest.json" \
+          curl -4 -sfL --retry 3 --retry-delay 3 \
+            "https://github.com/${REPO}/releases/download/latest-db/manifest.json" \
             -o prev/manifest.json || echo '{"databases":[]}' > prev/manifest.json
 
-      - name: Build only changed countries (pre-download MD5/HEAD check)
+      - name: Build only changed countries (IPv4, retries, resume, --pbf/--out)
         env:
           REPO: ${{ github.repository }}
           TAG: ${{ needs.prepare-tag.outputs.tag }}
@@ -75,7 +81,7 @@ jobs:
             $( [ "$FORCE" = "true" ] && echo "--force" )
 
       - name: Upload region output artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: region-${{ matrix.region }}
           path: out_region/
@@ -86,10 +92,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Download all region artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: all_regions
 
@@ -118,7 +124,7 @@ jobs:
 
       - name: Publish immutable versioned release (only when >=1 DB changed)
         if: steps.changes.outputs.new_db_count != '0'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ needs.prepare-tag.outputs.tag }}
           name: DRAMIS Europe DB (${{ needs.prepare-tag.outputs.tag }})
@@ -127,7 +133,7 @@ jobs:
 
       - name: Atomically update floating latest-db pointer AFTER assets are live
         if: steps.changes.outputs.new_db_count != '0'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: latest-db
           name: DRAMIS Smart Europe DB (Latest Pointer)
@@ -140,7 +146,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
-          python3 tools/cleanup_releases.py             --active-manifest floating_latest/manifest.json             --prev-manifest state/manifest_state.json             --keep-recent 3             --repo "$REPO"
+          python3 tools/cleanup_releases.py \
+            --active-manifest floating_latest/manifest.json \
+            --prev-manifest state/manifest_state.json \
+            --keep-recent 3 \
+            --repo "$REPO"
 
       - name: Update state file (organic activity resets GitHub 60-day schedule timer)
         if: steps.changes.outputs.new_db_count != '0'
@@ -150,4 +160,3 @@ jobs:
           git config user.email "bot@users.noreply.github.com"
           git add state/manifest_state.json
           git diff --cached --quiet || (git commit -m "chore(db): update manifest state ${{ needs.prepare-tag.outputs.tag }}" && git push)
-
