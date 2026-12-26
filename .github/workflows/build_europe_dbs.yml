@@ -2,7 +2,7 @@ name: DRAMIS Smart Europe Database Build & Atomic Release
 
 on:
   schedule:
-    - cron: '15 2 * * *'   # Svaka 24 h u 02:15 UTC — pokriva svih 37 država bez ručnog rada
+    - cron: '15 2 * * *'
   workflow_dispatch:
     inputs:
       force_rebuild:
@@ -31,10 +31,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 180
     strategy:
+      max-parallel: 2
       fail-fast: false
       matrix:
         include:
-          # Svih 37 država iz europe_catalog.json podeljeno u 4 paralelna regiona
           - region: balkans
             countries: "RS,BA,ME,SI,MK,HU,RO,BG,AL,GR,HR"
           - region: central
@@ -46,10 +46,11 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Log runner resources (disk & RAM)
+      - name: Log runner resources & pre-flight connectivity check
         run: |
           df -h / /tmp
           free -h
+          curl -4 -sI -m 10 "https://download.geofabrik.de/europe/" | head -n 3 || echo "Primary probe slow/unavailable (mirrors will be used)"
 
       - name: Install osmium-tool, sqlite3, and curl
         run: sudo apt-get update && sudo apt-get install -y osmium-tool sqlite3 curl python3
@@ -59,11 +60,11 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           mkdir -p prev out_region tmp_pbf
-          curl -4 -sfL --retry 3 --retry-delay 3 \
+          curl -4 -sfL --retry 3 --retry-delay 5 \
             "https://github.com/${REPO}/releases/download/latest-db/manifest.json" \
             -o prev/manifest.json || echo '{"databases":[]}' > prev/manifest.json
 
-      - name: Build only changed countries (IPv4, retries, resume, --pbf/--out)
+      - name: Pass 1 - Build changed countries (allow pending handoff to Pass 2)
         env:
           REPO: ${{ github.repository }}
           TAG: ${{ needs.prepare-tag.outputs.tag }}
@@ -77,15 +78,38 @@ jobs:
             --countries "$COUNTRIES" \
             --work-dir tmp_pbf \
             --out-dir out_region \
+            --allow-pending-exit0 \
             --base-url "https://github.com/${REPO}/releases/download/${TAG}" \
             $( [ "$FORCE" = "true" ] && echo "--force" )
 
-      - name: Upload region output artifact
+      - name: Pass 2 - Bounded cooldown retry for pending countries (no inline YAML heredoc)
+        env:
+          REPO: ${{ github.repository }}
+          TAG: ${{ needs.prepare-tag.outputs.tag }}
+        run: |
+          PENDING=$(python3 -c "import json; d=json.load(open('out_region/region_manifest.json')); print(','.join(d.get('pending_retry', [])))")
+          if [ -n "$PENDING" ]; then
+            echo "Self-retry pass for pending countries: $PENDING (waiting 60s)..."
+            sleep 60
+            mkdir -p out_region_retry
+            python3 tools/build_manifest.py \
+              --catalog app/src/main/assets/safety/europe_catalog.json \
+              --builder tools/build_dramis_road_db.py \
+              --prev-manifest prev/manifest.json \
+              --countries "$PENDING" \
+              --work-dir tmp_pbf \
+              --out-dir out_region_retry \
+              --allow-pending-exit0 \
+              --base-url "https://github.com/${REPO}/releases/download/${TAG}" || true
+            python3 tools/build_manifest.py --merge-retry out_region out_region_retry
+          fi
+
+      - name: Upload region output artifact (7-day retention)
         uses: actions/upload-artifact@v7
         with:
           name: region-${{ matrix.region }}
           path: out_region/
-          retention-days: 1
+          retention-days: 7
 
   publish-atomic:
     needs: [prepare-tag, build-region]
@@ -99,16 +123,68 @@ jobs:
         with:
           path: all_regions
 
-      - name: Merge manifests & verify zero-downtime consistency
+      - name: Check fail-closed monotonic guard (distinguishes 404 first release vs corrupt/unreadable)
+        id: mono
         env:
           REPO: ${{ github.repository }}
           TAG: ${{ needs.prepare-tag.outputs.tag }}
         run: |
-          mkdir -p release_assets floating_latest state
+          mkdir -p prev release_assets floating_latest state
+          HTTP_CODE=$(curl -4 -sL -o prev/live_manifest.json -w "%{http_code}" --retry 3 --retry-delay 5 \
+            "https://github.com/${REPO}/releases/download/latest-db/manifest.json" || echo "000")
+          echo "Live manifest HTTP status: $HTTP_CODE"
+          if [ "$HTTP_CODE" = "404" ]; then
+            REASON=$(python3 tools/build_manifest.py --first-release --release-tag "$TAG")
+            echo "$REASON"
+            echo "reason=$REASON" >> "$GITHUB_OUTPUT"
+            echo "allow_publish=true" >> "$GITHUB_OUTPUT"
+            echo "is_first_release=true" >> "$GITHUB_OUTPUT"
+          elif [ "$HTTP_CODE" = "200" ]; then
+            if REASON=$(python3 tools/build_manifest.py --check-monotonic prev/live_manifest.json --release-tag "$TAG"); then
+              echo "$REASON"
+              echo "reason=$REASON" >> "$GITHUB_OUTPUT"
+              echo "allow_publish=true" >> "$GITHUB_OUTPUT"
+              echo "is_first_release=false" >> "$GITHUB_OUTPUT"
+            else
+              echo "Blocking publish (fail-closed): $REASON"
+              echo "reason=$REASON" >> "$GITHUB_OUTPUT"
+              echo "allow_publish=false" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            REASON="UNEXPECTED_HTTP_${HTTP_CODE}"
+            echo "Blocking publish (fail-closed): $REASON fetching live manifest."
+            echo "reason=$REASON" >> "$GITHUB_OUTPUT"
+            echo "allow_publish=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Fail job when publish is blocked (prevents false green success)
+        if: steps.mono.outputs.allow_publish != 'true'
+        env:
+          REASON: ${{ steps.mono.outputs.reason }}
+        run: |
+          echo "::error::Publish blocked (fail-closed): ${REASON:-unknown}. Existing latest-db release was left untouched."
+          exit 1
+
+      - name: Merge manifests & enforce 37/37 completeness & integrity
+        if: steps.mono.outputs.allow_publish == 'true'
+        env:
+          REPO: ${{ github.repository }}
+          TAG: ${{ needs.prepare-tag.outputs.tag }}
+          FIRST: ${{ steps.mono.outputs.is_first_release }}
+        run: |
+          PREV_ARG=""
+          if [ "$FIRST" != "true" ]; then
+            PREV_ARG="--prev-manifest prev/live_manifest.json"
+          fi
           python3 tools/build_manifest.py \
             --merge-dir all_regions \
+            $PREV_ARG \
+            --catalog app/src/main/assets/safety/europe_catalog.json \
+            --require-complete \
             --out-manifest floating_latest/manifest.json \
             --copy-new-dbs-to release_assets \
+            --release-tag "$TAG" \
+            --base-url "https://github.com/${REPO}/releases/download/${TAG}" \
             --catalog-url "https://github.com/${REPO}/releases/download/latest-db/europe_catalog.json"
           cp app/src/main/assets/safety/europe_catalog.json floating_latest/europe_catalog.json
           cp LICENSE_ODbL.txt floating_latest/LICENSE_ODbL.txt
@@ -117,13 +193,14 @@ jobs:
 
       - name: Check if any database actually changed
         id: changes
+        if: steps.mono.outputs.allow_publish == 'true'
         run: |
           COUNT=$(find release_assets -name '*.sqlite' | wc -l)
           echo "new_db_count=$COUNT" >> "$GITHUB_OUTPUT"
           echo "New/updated SQLite databases in this run: $COUNT"
 
       - name: Publish immutable versioned release (only when >=1 DB changed)
-        if: steps.changes.outputs.new_db_count != '0'
+        if: steps.mono.outputs.allow_publish == 'true' && steps.changes.outputs.new_db_count != '0'
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ needs.prepare-tag.outputs.tag }}
@@ -132,7 +209,7 @@ jobs:
           files: release_assets/*
 
       - name: Atomically update floating latest-db pointer AFTER assets are live
-        if: steps.changes.outputs.new_db_count != '0'
+        if: steps.mono.outputs.allow_publish == 'true' && steps.changes.outputs.new_db_count != '0'
         uses: softprops/action-gh-release@v3
         with:
           tag_name: latest-db
@@ -141,7 +218,7 @@ jobs:
           files: floating_latest/*
 
       - name: Cleanup obsolete db-* releases (PROTECT active & rollback manifest tags!)
-        if: steps.changes.outputs.new_db_count != '0'
+        if: steps.mono.outputs.allow_publish == 'true' && steps.changes.outputs.new_db_count != '0'
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
@@ -153,7 +230,7 @@ jobs:
             --repo "$REPO"
 
       - name: Update state file (organic activity resets GitHub 60-day schedule timer)
-        if: steps.changes.outputs.new_db_count != '0'
+        if: steps.mono.outputs.allow_publish == 'true' && steps.changes.outputs.new_db_count != '0'
         run: |
           cp floating_latest/manifest.json state/manifest_state.json
           git config user.name "dramis-db-bot"
