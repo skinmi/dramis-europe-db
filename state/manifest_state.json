@@ -1,0 +1,379 @@
+{
+  "manifest_version": "2026.12.26-g011b",
+  "generated_at": "2026-12-26T09:36:43Z",
+  "license": "ODbL 1.0 - \u00a9 OpenStreetMap contributors",
+  "attribution_url": "https://www.openstreetmap.org/copyright",
+  "catalog_url": "https://github.com/skinmi/dramis-europe-db/releases/download/latest-db/europe_catalog.json",
+  "databases": [
+    {
+      "code": "AL",
+      "version": "2026.12.25-1",
+      "updated_at": "2026-12-25T22:04:09Z",
+      "source_fingerprint": "md5:be4d64f97291717660b4ca1cdf6f9b06",
+      "size_bytes": 1015808,
+      "sha256": "bd1926ae8eb404505b9c329fb7524d952e608e101945c42dc312b4916a86d1c1",
+      "url": "https://github.com/skinmi/dramis-europe-db/releases/download/db-20261225-2203/dramis_safety_al.sqlite",
+      "license": "ODbL 1.0"
+    },
+    {
+      "code": "AT",
+      "version": "2026.12.25-1",
+      "updated_at": "2026-12-25T22:04:07Z",
+      "source_fingerprint": "md5:906b01ef93ac2232e9234fcbd4b36db3",
+      "size_bytes": 24309760,
+      "sha256": "2f147c2d9897948cd729a659ec751c223a515d7d45e82d6fc8ce88699bc6f1ac",
+      "url": "https://github.com/skinmi/dramis-europe-db/releases/download/db-20261225-2203/dramis_safety_at.sqlite",
+      "license": "ODbL 1.0"
+    },
+    {
+      "code": "BA",
+      "version": "2026.12.25-1",
+      "updated_at": "2026-12-25T22:04:09Z",
+      "source_fingerprint": "md5:ed72d1bd54f4c9d8e771eebe18db38ff",
+      "size_bytes": 1921024,
+      "sha256": "b1656e00baaf352fed2e1702b2d4360f35b57a5dd276d6a98a84868feb34c82e",
+      "url": "https://github.com/skinmi/dramis-europe-db/releases/download/db-20261225-2203/dramis_safety_ba.sqlite",
+      "license": "ODbL 1.0"
+    },
+    {
+      "code": "BE",
+      "version": "2026.12.25-1",
+      "updated_at": "2026-12-25T22:04:07Z",
+      "source_fingerprint": "md5:12603f98f622bcbf1d77bfd2e687538a",
+      "size_bytes": 19832832,
+      "sha256": "765f087447713cac875a6d8067df680d20ded7c9d3959888a80bc7cff7ac5088",
+      "url": "https://github.com/skinmi/dramis-europe-db/releases/download/db-20261225-2203/dramis_safety_be.sqlite",
+      "license": "ODbL 1.0"
+    },
+    {
+      "code": "BG",
+      "version": "2026.12.25-1",
+      "updated_at": "2026-12-25T22:04:09Z",
+      "source_fingerprint": "md5:8e3f85d5f7bbc50ea5c905b9f38dc941",
+      "size_bytes": 4194304,
+      "sha256": "2ee8696c8cc89c9d72242e93dd7ff034a8de914515c4a9a7fdf9b6e32b44651d",
+      "url": "https://github.com/skinmi/dramis-europe-db/releases/download/db-20261225-2203/dramis_safety_bg.sqlite",
+      "license": "ODbL 1.0"
+    },
+    {
+      "code": "BY",
+      "version": "2026.12.26-1",
+      "updated_at": "2026-12-26T09:17:35Z",
+      "source_fingerprint": "md5:b73205e6f323ecd5a8d642c93dd18473",
+      "size_bytes": 11476992,
+      "sha256": "b6cb3db053d1b0c0534fcea66d39d7067355c8e10ff579f8add4921c27f5c60b",
+      "url": "https://github.com/skinmi/dramis-europe-db/releases/download/db-20261225-2203/dramis_safety_by.sqlite",
+      "license": "ODbL 1.0"
+    },
+    {
+      "code": "CH",
+      "version": "2026.12.25-1",
+      "updated_at": "2026-12-25T22:04:07Z",
+      "source_fingerprint": "md5:d9557cc0c23a8241866f461e535561a9",
+      "size_bytes": 24981504,
+      "sha256": "74cca872df5941075cc4da2cb2e669092c38ad63b4f6ad9a66557f3763c3dff1",
+      "url": "https://github.com/skinmi/dramis-europe-db/releases/download/db-20261225-2203/dramis_safety_ch.sqlite",
+      "license": "ODbL 1.0"
+    },
+    {
+      "code": "CZ",
+      "version": "2026.12.25-1",
+      "updated_at": "2026-12-25T22:04:07Z",
+      "source_fingerprint": "md5:69600b3bd944c03aad2f1eebb834fb3e",
+      "size_bytes": 23760896,
+      "sha256": "2cccb67076d2c7e48f5a1d23d3891a7fe5c7c37d671bed068a16562e5dabc67b",
+      "url": "https://github.com/skinmi/dramis-europe-db/releases/download/db-20261225-2203/dramis_safety_cz.sqlite",
+      "license": "ODbL 1.0"
+    },
+    {
+      "code": "DE",
+      "version": "2026.12.25-1",
+      "updated_at": "2026-12-25T22:04:07Z",
+      "source_fingerprint": "md5:f72ed8611df23f12382edea4b83e5a0c",
+      "size_bytes": 210219008,
+      "sha256": "e6b24f19ae48de49d45eceaca589effa39a681cc60ae7f2a3eae0a36d3e82c93",
+      "url": "https://github.com/skinmi/dramis-europe-db/releases/download/db-20261225-2203/dramis_safety_de.sqlite",
+      "license": "ODbL 1.0"
+    },
+    {
+      "code": "DK",
+      "version": "2026.12.26-1",
+      "updated_at": "2026-12-26T09:17:35Z",
+      "source_fingerprint": "md5:ae6412eaf3fef8c84998410b635132f4",
+      "size_bytes": 17690624,
+      "sha256": "7c66979060330ce13275602e55288c8c0c0b1c8b1f63da7e7912e54f9bb0fba0",
+      "url": "https://github.com/skinmi/dramis-europe-db/releases/download/db-20261225-2203/dramis_safety_dk.sqlite",
+      "license": "ODbL 1.0"
+    },
+    {
+      "code": "EE",
+      "version": "2026.12.26-1",
+      "updated_at": "2026-12-26T09:17:35Z",
+      "source_fingerprint": "md5:cf36e6d4847bcfdd7de74481c51c784e",
+      "size_bytes": 3641344,
+      "sha256": "ef2b590156445e11e9e4ab446ae0ae4cd507dfedc81d5cb993c983138da5ac5b",
+      "url": "https://github.com/skinmi/dramis-europe-db/releases/download/db-20261225-2203/dramis_safety_ee.sqlite",
+      "license": "ODbL 1.0"
+    },
+    {
+      "code": "ES",
+      "version": "2026.12.25-1",
+      "updated_at": "2026-12-25T22:04:07Z",
+      "source_fingerprint": "md5:147efb6421f1570d0d10937732b25c60",
+      "size_bytes": 37355520,
+      "sha256": "a9e3725f18a35988d2f8256d3f274571e46bd20b3dc73fabfab15aa125f2951c",
+      "url": "https://github.com/skinmi/dramis-europe-db/releases/download/db-20261225-2203/dramis_safety_es.sqlite",
+      "license": "ODbL 1.0"
+    },
+    {
+      "code": "FI",
+      "version": "2026.12.26-1",
+      "updated_at": "2026-12-26T09:17:35Z",
+      "source_fingerprint": "md5:20f9802833f7d4ed3a2761d5d83d6b04",
+      "size_bytes": 17219584,
+      "sha256": "74e7dd2c4e784d477de9f7d12af71105240d0bc0d32638e338807e6573a6275a",
+      "url": "https://github.com/skinmi/dramis-europe-db/releases/download/db-20261225-2203/dramis_safety_fi.sqlite",
+      "license": "ODbL 1.0"
+    },
+    {
+      "code": "FR",
+      "version": "2026.12.25-1",
+      "updated_at": "2026-12-25T22:04:07Z",
+      "source_fingerprint": "md5:c1c73e1e7cfa7b33e17e670b69fac836",
+      "size_bytes": 134455296,
+      "sha256": "ca90e37c80ae1afc7022043d52b91f0a3f47fcb41cb7e3d9ba39997bdaf4b6ea",
+      "url": "https://github.com/skinmi/dramis-europe-db/releases/download/db-20261225-2203/dramis_safety_fr.sqlite",
+      "license": "ODbL 1.0"
+    },
+    {
+      "code": "GB",
+      "version": "2026.12.25-1",
+      "updated_at": "2026-12-25T22:04:07Z",
+      "source_fingerprint": "md5:77aec9ec8a9dd21a9774954c468e1af7",
+      "size_bytes": 78237696,
+      "sha256": "a099c1b0a4455fde161660aeb181519ee44eccc4084d67d9da04d83899615232",
+      "url": "https://github.com/skinmi/dramis-europe-db/releases/download/db-20261225-2203/dramis_safety_gb.sqlite",
+      "license": "ODbL 1.0"
+    },
+    {
+      "code": "GR",
+      "version": "2026.12.25-1",
+      "updated_at": "2026-12-25T22:04:09Z",
+      "source_fingerprint": "md5:c3e7f464a7a8224dff2c631d0617bc4a",
+      "size_bytes": 6586368,
+      "sha256": "650f69b6a7abc79f601e5f3a49c2e4a0628a06e701a431931f0a8665d815ae07",
+      "url": "https://github.com/skinmi/dramis-europe-db/releases/download/db-20261225-2203/dramis_safety_gr.sqlite",
+      "license": "ODbL 1.0"
+    },
+    {
+      "code": "HR",
+      "version": "2026.12.25-1",
+      "updated_at": "2026-12-25T22:04:09Z",
+      "source_fingerprint": "md5:d56065f37a31afeaac13a69a60c5cb32",
+      "size_bytes": 5738496,
+      "sha256": "b611944b46f2189f6632972d99174c8275382236a4735483549c561a17175dab",
+      "url": "https://github.com/skinmi/dramis-europe-db/releases/download/db-20261225-2203/dramis_safety_hr.sqlite",
+      "license": "ODbL 1.0"
+    },
+    {
+      "code": "HU",
+      "version": "2026.12.25-1",
+      "updated_at": "2026-12-25T22:04:09Z",
+      "source_fingerprint": "md5:a24922698dedf24215c3cd73ee5251dd",
+      "size_bytes": 10137600,
+      "sha256": "943788703dc1a91b03d3e35ac96def40ef6a0ca98d35d6fa88a1d26f1434ccca",
+      "url": "https://github.com/skinmi/dramis-europe-db/releases/download/db-20261225-2203/dramis_safety_hu.sqlite",
+      "license": "ODbL 1.0"
+    },
+    {
+      "code": "IE",
+      "version": "2026.12.25-1",
+      "updated_at": "2026-12-25T22:04:07Z",
+      "source_fingerprint": "md5:329c4dbb5a02cfb9e23c220aa978d917",
+      "size_bytes": 12906496,
+      "sha256": "e2b7c0e75e4e58ec051a39aaafbff53291766609dd2e2d7c4107d6f1de9b93da",
+      "url": "https://github.com/skinmi/dramis-europe-db/releases/download/db-20261225-2203/dramis_safety_ie.sqlite",
+      "license": "ODbL 1.0"
+    },
+    {
+      "code": "IS",
+      "version": "2026.12.26-1",
+      "updated_at": "2026-12-26T09:17:35Z",
+      "source_fingerprint": "md5:b2fc0ea44c45a9558c13aed96921b518",
+      "size_bytes": 1871872,
+      "sha256": "428478798101e4fd80228163d2e00269663fda0458baa37a97ca4c9d20835286",
+      "url": "https://github.com/skinmi/dramis-europe-db/releases/download/db-20261225-2203/dramis_safety_is.sqlite",
+      "license": "ODbL 1.0"
+    },
+    {
+      "code": "IT",
+      "version": "2026.12.25-1",
+      "updated_at": "2026-12-25T22:04:07Z",
+      "source_fingerprint": "md5:e66a4b32ff660091f8ba5af0d355862c",
+      "size_bytes": 75898880,
+      "sha256": "7bd048c8152189ccf7fc2e602987c3e9fcaed7cc4edeb7fbaa520380d8978f21",
+      "url": "https://github.com/skinmi/dramis-europe-db/releases/download/db-20261225-2203/dramis_safety_it.sqlite",
+      "license": "ODbL 1.0"
+    },
+    {
+      "code": "LT",
+      "version": "2026.12.26-1",
+      "updated_at": "2026-12-26T09:17:35Z",
+      "source_fingerprint": "md5:1c94f970be2bb9db670b1a1dcd6ed308",
+      "size_bytes": 4079616,
+      "sha256": "9ebd6fa7d6417b259c2ff98267c4243a3b85e0feb764c5991dcd05e7f990ac35",
+      "url": "https://github.com/skinmi/dramis-europe-db/releases/download/db-20261225-2203/dramis_safety_lt.sqlite",
+      "license": "ODbL 1.0"
+    },
+    {
+      "code": "LU",
+      "version": "2026.12.25-1",
+      "updated_at": "2026-12-25T22:04:07Z",
+      "source_fingerprint": "md5:fb51c683d33c165c90064bdb6561ea0f",
+      "size_bytes": 2019328,
+      "sha256": "a064eb46760953bb11552bfc818ff64447823f7f04582471763e3af1789b2180",
+      "url": "https://github.com/skinmi/dramis-europe-db/releases/download/db-20261225-2203/dramis_safety_lu.sqlite",
+      "license": "ODbL 1.0"
+    },
+    {
+      "code": "LV",
+      "version": "2026.12.26-1",
+      "updated_at": "2026-12-26T09:17:35Z",
+      "source_fingerprint": "md5:5a96d287477e31f5afd351c6895ddd7b",
+      "size_bytes": 3735552,
+      "sha256": "37baf2dc9dd54dd82f0ce34ff2dacb8302deb888252b5f43bbddc699e8c8ec82",
+      "url": "https://github.com/skinmi/dramis-europe-db/releases/download/db-20261225-2203/dramis_safety_lv.sqlite",
+      "license": "ODbL 1.0"
+    },
+    {
+      "code": "MD",
+      "version": "2026.12.26-1",
+      "updated_at": "2026-12-26T09:17:35Z",
+      "source_fingerprint": "md5:5b5647f739593cb9f1c65097df1deef6",
+      "size_bytes": 1327104,
+      "sha256": "277ec7eefab1d58ca0a8658047a93c0c3a80682635d071aaa086a1d89e09ff2f",
+      "url": "https://github.com/skinmi/dramis-europe-db/releases/download/db-20261225-2203/dramis_safety_md.sqlite",
+      "license": "ODbL 1.0"
+    },
+    {
+      "code": "ME",
+      "version": "2026.12.25-1",
+      "updated_at": "2026-12-25T22:04:09Z",
+      "source_fingerprint": "md5:af3ab4b947624e45e8922a7db07db822",
+      "size_bytes": 737280,
+      "sha256": "947a047ab590f45167f0af0bb4840a9282d725a279d5f9f3b6eb811ee6ce1397",
+      "url": "https://github.com/skinmi/dramis-europe-db/releases/download/db-20261225-2203/dramis_safety_me.sqlite",
+      "license": "ODbL 1.0"
+    },
+    {
+      "code": "MK",
+      "version": "2026.12.25-1",
+      "updated_at": "2026-12-25T22:04:09Z",
+      "source_fingerprint": "md5:ce09e3936e098af731ede9c4ff40e5a1",
+      "size_bytes": 856064,
+      "sha256": "7388eb999c922af12ba8263aed34fad55654372761f730093c5b30c308b493a5",
+      "url": "https://github.com/skinmi/dramis-europe-db/releases/download/db-20261225-2203/dramis_safety_mk.sqlite",
+      "license": "ODbL 1.0"
+    },
+    {
+      "code": "NL",
+      "version": "2026.12.25-1",
+      "updated_at": "2026-12-25T22:04:07Z",
+      "source_fingerprint": "md5:bd11e15aba1abbe1b5cf853429040987",
+      "size_bytes": 62566400,
+      "sha256": "47c193698dbed6d44ac9d2e90ae67091323b226edb22effd190aed89686b6419",
+      "url": "https://github.com/skinmi/dramis-europe-db/releases/download/db-20261225-2203/dramis_safety_nl.sqlite",
+      "license": "ODbL 1.0"
+    },
+    {
+      "code": "NO",
+      "version": "2026.12.26-1",
+      "updated_at": "2026-12-26T09:17:35Z",
+      "source_fingerprint": "md5:c3a161e9a9c86b535fa9d75209f9d38c",
+      "size_bytes": 13193216,
+      "sha256": "035c968cd659ed972664879272ab9e77fd3550c211010988a09247962bd4a16e",
+      "url": "https://github.com/skinmi/dramis-europe-db/releases/download/db-20261225-2203/dramis_safety_no.sqlite",
+      "license": "ODbL 1.0"
+    },
+    {
+      "code": "PL",
+      "version": "2026.12.25-1",
+      "updated_at": "2026-12-25T22:04:07Z",
+      "source_fingerprint": "md5:d49bf5cc002be8368af1d66ee4c08bb9",
+      "size_bytes": 83165184,
+      "sha256": "6a71beddbfb315fbe4582a857fb37d54d82dcb98af430882e4332ecb21e1743b",
+      "url": "https://github.com/skinmi/dramis-europe-db/releases/download/db-20261225-2203/dramis_safety_pl.sqlite",
+      "license": "ODbL 1.0"
+    },
+    {
+      "code": "PT",
+      "version": "2026.12.25-1",
+      "updated_at": "2026-12-25T22:04:07Z",
+      "source_fingerprint": "md5:4e888ba8557069751adaff7ee1c88be7",
+      "size_bytes": 17534976,
+      "sha256": "b04808b1cdfeebf2771c6446deba336533c00399890408fa68bf2e6381b16ec0",
+      "url": "https://github.com/skinmi/dramis-europe-db/releases/download/db-20261225-2203/dramis_safety_pt.sqlite",
+      "license": "ODbL 1.0"
+    },
+    {
+      "code": "RO",
+      "version": "2026.12.25-1",
+      "updated_at": "2026-12-25T22:04:09Z",
+      "source_fingerprint": "md5:86feaf6a221eeadb75e581f7278bc3ed",
+      "size_bytes": 8691712,
+      "sha256": "8a16635dd7296b2788a8b6c8fdf615bde5a7ef9b007ae0a7332c0e5ec4087481",
+      "url": "https://github.com/skinmi/dramis-europe-db/releases/download/db-20261225-2203/dramis_safety_ro.sqlite",
+      "license": "ODbL 1.0"
+    },
+    {
+      "code": "RS",
+      "version": "2026.12.25-1",
+      "updated_at": "2026-12-25T22:04:09Z",
+      "source_fingerprint": "md5:32c2e558206c0d499dee1c72436b1ba7",
+      "size_bytes": 4194304,
+      "sha256": "4a8d4145cb5a96a9c3f970e9951ac08715d5c8926f0d7c48e58bd568900c063b",
+      "url": "https://github.com/skinmi/dramis-europe-db/releases/download/db-20261225-2203/dramis_safety_serbia.sqlite",
+      "license": "ODbL 1.0"
+    },
+    {
+      "code": "SE",
+      "version": "2026.12.26-1",
+      "updated_at": "2026-12-26T09:17:35Z",
+      "source_fingerprint": "md5:8d6e1497d390ea72de0e2d827e4bbc46",
+      "size_bytes": 25468928,
+      "sha256": "07a8636ec7f54e19d48f48fa25683cfe7916a40d8552cd084eb680b67bfbeee6",
+      "url": "https://github.com/skinmi/dramis-europe-db/releases/download/db-20261225-2203/dramis_safety_se.sqlite",
+      "license": "ODbL 1.0"
+    },
+    {
+      "code": "SI",
+      "version": "2026.12.25-1",
+      "updated_at": "2026-12-25T22:04:09Z",
+      "source_fingerprint": "md5:e2a3a653df5ebbf271f1c76aeb36a640",
+      "size_bytes": 4546560,
+      "sha256": "8662160168b4a74912c74783ca34c04d58f1a43ef424ce00747fc9d204a4cf99",
+      "url": "https://github.com/skinmi/dramis-europe-db/releases/download/db-20261225-2203/dramis_safety_si.sqlite",
+      "license": "ODbL 1.0"
+    },
+    {
+      "code": "SK",
+      "version": "2026.12.25-1",
+      "updated_at": "2026-12-25T22:04:07Z",
+      "source_fingerprint": "md5:0d880cd0d9dd1334ab7bdc27d1d1d582",
+      "size_bytes": 10252288,
+      "sha256": "14e525b5d0a2506c6235eca591c5ae86af3f8feb758317e7df4432b1290f004e",
+      "url": "https://github.com/skinmi/dramis-europe-db/releases/download/db-20261225-2203/dramis_safety_sk.sqlite",
+      "license": "ODbL 1.0"
+    },
+    {
+      "code": "UA",
+      "version": "2026.12.26-1",
+      "updated_at": "2026-12-26T09:17:35Z",
+      "source_fingerprint": "md5:222d33b9bd10bd5ec53e035167d9f5d4",
+      "size_bytes": 13615104,
+      "sha256": "23426bebdd283ceaf5aa18bf80369cd850265ffadb99c6f1443d056e85812f53",
+      "url": "https://github.com/skinmi/dramis-europe-db/releases/download/db-20261225-2203/dramis_safety_ua.sqlite",
+      "license": "ODbL 1.0"
+    }
+  ]
+}
